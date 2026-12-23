@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000"><title>Daybreak · lamps and sunrise</title>
+  <link rel="preload" href="/api/config" as="fetch" crossorigin><link rel="preload" href="/api/lamps" as="fetch" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=19"><script src="/ui.js?v=22" defer></script>
+</head>
+<body>
+<main>
+  <p class="back"><a href="/">← Alarm</a></p>
+  <h1 class="page-title main-only">Lamps, plugs and sunrise</h1>
+  <input id="enabled" type="checkbox" hidden>
+  <p id="loading" class="small" role="status">Loading…</p>
+  <section id="load-error" class="card" hidden><h2>Daybreak is not answering</h2><p>Check your home Wi-Fi connection and try again.</p><button id="reload" type="button">Try again</button></section>
+
+  <div id="workspace" hidden>
+    <!-- Problems only: run errors, unreachable lamps, storage -->
+    <p id="run-error" class="alert run-error" role="alert" hidden></p>
+
+    <!-- 1. The sunrise: everything about how it looks, in one place -->
+    <section class="card sunrise-card" aria-label="Sunrise">
+      <div id="presets" class="preset-row" role="group" aria-label="Presets"></div>
+      <p class="undo-row"><button id="undo-profile" class="link" type="button" hidden>Undo: back to the previous curve</button></p>
+      <div class="preview">
+        <div class="preview-head">
+          <span class="sun-dot"><span id="glow"></span><span id="sun"></span></span>
+          <span id="preview-label">Dim red · 1%</span>
+          <output id="elapsed">0:00</output>
+        </div>
+        <svg id="chart" viewBox="0 0 600 110" role="img" aria-label="How bright and what colour the light is from sunrise start to wake-up time"><defs><linearGradient id="sun-gradient" x1="10" x2="590" y1="0" y2="0" gradientUnits="userSpaceOnUse"></linearGradient></defs><path id="area"></path><polyline id="line"></polyline><g id="markers"></g></svg>
+        <label class="scrub"><span class="sr-only">Preview the sequence</span><input id="preview" type="range" min="0" max="100" value="0"></label>
+        <div class="chart-ends"><span id="start-time">Starts 6:00 AM</span><span id="finish-time">Wake 6:30 AM</span></div>
+      </div>
+      <div class="sunrise-settings">
+        <label class="wake-field" hidden>Wake-up time<input id="wake" type="time"></label>
+        <label class="length-field">Length<span class="input-wrap"><input id="duration" type="number" min="5" max="120" step="1"><span>min</span></span></label>
+        <label class="brightness-setting">Maximum brightness <output id="brightness-value">100%</output><input id="brightness" type="range" min="10" max="100" step="1" value="100"></label>
+      </div>
+      <p id="save-state" class="small save-line" role="status" aria-live="polite">All changes saved</p>
+
+      <!-- Try it: right after the settings it tests (was a drop-down in a bottom bar) -->
+      <div class="test-box" role="group" aria-label="Try the sunrise">
+        <div id="test-buttons" class="test-buttons">
+          <button id="test-short" class="secondary" type="button"><strong>30 s</strong><span>Quick test</span></button>
+          <button id="test" class="secondary" type="button"><strong>2 min</strong><span>Test</span></button>
+          <button id="start" class="secondary" type="button"><strong>Now</strong><span>Full sunrise</span></button>
+        </div>
+        <div id="running" class="running" hidden>
+          <span id="run-state">Running</span>
+          <button id="stop" class="danger" type="button">Stop</button>
+        </div>
+        <button id="off" class="link lights-off" type="button">Turn the sunrise lamps off</button>
+      </div>
+
+      <details class="sub">
+        <summary>Edit the curve <span class="hint">Drag brightness and colour points</span></summary>
+        <div id="series-pick" class="series-pick" role="group" aria-label="Curve to edit">
+          <button type="button" data-series="brightness" aria-pressed="true"><span class="key brightness"></span>Brightness</button>
+          <button type="button" data-series="kelvin" aria-pressed="false"><span class="key kelvin"></span>Colour</button>
+        </div>
+        <svg id="editor" viewBox="0 0 600 240" role="img" aria-label="Curve editor: drag the points">
+          <defs><linearGradient id="ed-gradient" x1="20" x2="580" y1="0" y2="0" gradientUnits="userSpaceOnUse"></linearGradient></defs>
+          <rect x="20" y="16" width="560" height="190" class="ed-frame"></rect>
+          <line id="ed-white" x1="20" x2="580" class="ed-white"></line>
+          <polyline id="ed-kelvin" class="ed-line kelvin"></polyline>
+          <polyline id="ed-brightness" class="ed-line brightness"></polyline>
+          <rect x="20" y="214" width="560" height="12" rx="6" fill="url(#ed-gradient)"></rect>
+          <g id="ed-handles"></g>
+        </svg>
+        <p class="small ed-legend">Strip: the colour over time. Dotted line: 2500 K, where lamps switch to white.</p>
+        <div class="editor-row">
+          <span id="point-readout" class="small" aria-live="polite"></span>
+          <span class="editor-buttons"><button id="add-point" class="secondary" type="button">+ Point</button><button id="remove-point" class="secondary" type="button">Remove</button></span>
+        </div>
+      </details>
+    </section>
+
+    <!-- 2. Everything around the sunrise -->
+    <section class="card settings-card" aria-label="Settings">
+      <div class="tabs" role="tablist" aria-label="Settings">
+        <button type="button" role="tab" id="tab-lights" data-tab="lights" aria-controls="panel-lights" aria-selected="true">Lamps</button>
+        <button type="button" role="tab" id="tab-devices" data-tab="devices" aria-controls="panel-devices" aria-selected="false">Before &amp; after</button>
+        <button type="button" role="tab" id="tab-system" data-tab="system" aria-controls="panel-system" aria-selected="false">System</button>
+      </div>
+
+      <!-- Lights -->
+      <div id="panel-lights" class="panel" role="tabpanel" aria-labelledby="tab-lights">
+        <p id="no-lamps" hidden>No lamps are set up, so Daybreak is a sound alarm. To add Tapo lamps or plugs, run the installer again on the alarm computer and answer “y” to the Tapo question.</p>
+        <div id="lamp-picker" hidden>
+          <div class="panel-head">
+            <h2>Sunrise lamps</h2>
+            <button id="scan-lamps" class="secondary" type="button">Scan network</button>
+          </div>
+          <fieldset><legend class="sr-only">Lamps to use</legend><div id="lamp-list" class="tiles"></div></fieldset>
+          <p class="small"><span id="lamp-help">Ticked lamps run your sunrise.</span> <span id="lamp-state" role="status"></span></p>
+          <button id="use-lamps" type="button" hidden>Use selected lamps</button>
+        </div>
+      </div>
+
+      <!-- After the alarm -->
+      <div id="panel-devices" class="panel" role="tabpanel" aria-labelledby="tab-devices" hidden>
+        <section id="auto-off" class="group">
+          <h3>Lights off after wake-up</h3>
+          <div class="setting-row">
+            <label class="setting-main"><input id="auto-off-enabled" type="checkbox" role="switch"><span><strong>Turn lights off</strong><span id="auto-off-state" class="small"></span></span></label>
+            <label class="setting-minutes"><input id="auto-off-minutes" type="number" min="5" max="240" step="1" required aria-label="Minutes after wake-up"><span>min after</span></label>
+          </div>
+          <p id="auto-off-devices" class="small"></p>
+          <p id="auto-off-save-state" class="small" role="status" aria-live="polite"></p>
+          <p id="auto-off-notice" class="alert" role="alert" hidden></p>
+        </section>
+        <section id="alarm-plugs" class="group" hidden>
+          <h3>Plugs that switch on before wake-up</h3>
+          <div id="plug-list" class="tiles"></div>
+          <p id="no-plugs" class="small">No plugs yet. Tap Find plugs, then tick the ones that should switch on.</p>
+          <div class="row-actions"><button id="find-plugs" class="link" type="button">Find plugs</button><button id="check-plugs" class="link" type="button">Check connections</button><span id="plug-save-state" class="small" role="status" aria-live="polite"></span></div>
+          <p id="plug-notice" class="alert" role="alert" hidden></p>
+          <p class="small">Scheduled alarms only; tests leave plugs and the lights-off timer alone.</p>
+        </section>
+      </div>
+
+      <!-- System -->
+      <div id="panel-system" class="panel" role="tabpanel" aria-labelledby="tab-system" hidden>
+        <section class="group">
+          <h3>Recent sunrises and tests</h3>
+          <div id="recent-history" class="small history"></div>
+        </section>
+        <details class="sub">
+          <summary>Add a lamp by IP <span class="hint">If Scan network misses one</span></summary>
+          <div class="lamp-add"><label>IP address<input id="lamp-ip" type="text" inputmode="decimal" placeholder="192.168.1.100" autocomplete="off"></label><label>Model<select id="lamp-model"><option value="">Auto detect</option><option value="L530">L530 bulb</option><option value="L535">L535 bulb</option><option value="L630">L630 spotlight</option><option value="L930">L930 strip</option></select></label><button id="probe-lamp" class="secondary" type="button">Find lamp</button></div>
+        </details>
+        <section class="group">
+          <label class="timezone-setting">Time zone<input id="timezone" type="text" value="UTC" spellcheck="false"></label>
+          <p class="small"><span id="mode">Local sunrise controller</span> · <a class="log-download" href="/api/logs" download="daybreak-log.txt">Download troubleshooting log</a></p>
+        </section>
+      </div>
+    </section>
+  </div>
+  <div id="message" role="status" aria-live="polite" hidden></div>
+</main>
+</body></html>

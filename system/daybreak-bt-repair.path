@@ -1,0 +1,11 @@
+# Daybreak has no rights to restart Bluetooth itself. It asks by writing this file;
+# daybreak-bt-repair.service does the restart and removes the file.
+[Unit]
+Description=Daybreak Bluetooth repair requests
+
+[Path]
+PathExists=/var/lib/daybreak/repair/request
+Unit=daybreak-bt-repair.service
+
+[Install]
+WantedBy=paths.target

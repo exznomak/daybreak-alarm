@@ -1,0 +1,15 @@
+# Restarts BlueALSA, or Bluetooth and BlueALSA, when the alarm speaker is connected but not playing.
+# Only the two words below are accepted; the request file is never followed as a link or printed.
+[Unit]
+Description=Daybreak Bluetooth repair (restart bluealsa or bluetooth on request)
+
+[Service]
+Type=oneshot
+TimeoutStartSec=60
+ExecStart=/bin/sh -c 'f=/var/lib/daybreak/repair/request; r=; \
+  if [ -f "$$f" ] && [ ! -L "$$f" ]; then r=$$(head -c 16 "$$f" | tr -dc a-z); fi; \
+  case "$$r" in \
+    bluealsa) systemctl restart bluealsa ;; \
+    bluetooth) systemctl restart bluetooth; sleep 2; systemctl restart bluealsa ;; \
+    *) r=ignored ;; \
+  esac; rm -f "$$f"; echo "daybreak repair: $$r"'

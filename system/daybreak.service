@@ -1,0 +1,35 @@
+[Unit]
+Description=Daybreak sunrise and sound alarm
+Documentation=https://github.com/exznomak/daybreak-alarm
+Wants=network-online.target
+After=network-online.target time-sync.target bluetooth.service bluealsa.service
+# An alarm clock must never give up restarting.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=daybreak
+Group=daybreak
+WorkingDirectory=/opt/daybreak/code
+ExecStart=/opt/daybreak/venv/bin/python /opt/daybreak/code/app.py
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=HOME=/var/lib/daybreak
+Environment=DAYBREAK_ENV=/etc/daybreak.env
+Environment=SUNRISE_DATA_DIR=/var/lib/daybreak
+Environment=SUNRISE_HOST=0.0.0.0
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/daybreak
+# The scheduler reports every second; three silent minutes means it is stuck.
+WatchdogSec=180
+NotifyAccess=main
+Restart=always
+RestartSec=5
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

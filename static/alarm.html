@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-title" content="Daybreak">
+  <meta name="format-detection" content="telephone=no">
+  <title>Daybreak</title>
+  <link rel="icon" href="/alarm-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/alarm-icon.png">
+  <link rel="preload" href="/api/alarm" as="fetch" crossorigin>
+  <link rel="stylesheet" href="/alarm.css?v=20">
+  <script src="/alarm.js?v=13" defer></script>
+</head>
+<body>
+<main>
+  <section id="load-error" class="card" hidden>
+    <h1>Daybreak is not answering</h1><p>Check that this phone is on your home Wi-Fi and that the alarm computer has power.</p>
+    <button id="reload" type="button">Try again</button>
+  </section>
+  <section id="alarm" hidden aria-label="Sunrise alarm">
+    <div id="timezone-card" class="notice" hidden>
+      <p id="timezone-note"></p>
+      <button id="timezone-use" type="button"></button>
+    </div>
+    <div class="hero">
+      <svg class="art" viewBox="0 0 360 158" preserveAspectRatio="none" aria-hidden="true"><defs>
+ <radialGradient id="dawn"><stop stop-color="#ffb15f" stop-opacity=".62"/><stop offset=".5" stop-color="#fb883e" stop-opacity=".21"/><stop offset="1" stop-color="#ed7b35" stop-opacity="0"/></radialGradient>
+ <linearGradient id="dawns" x2="0" y2="1"><stop stop-color="#ffe3a7"/><stop offset="1" stop-color="#fb9567"/></linearGradient></defs>
+ <circle cx="284" cy="110" r="116" fill="url(#dawn)"/><g stroke="#ffbf82" stroke-opacity=".19"><path d="M199 111a85 85 0 0 1 170 0"/><path d="M223 111a61 61 0 0 1 122 0"/></g>
+ <path d="M247 111a37 37 0 0 1 74 0" fill="url(#dawns)"/><path d="M195 111h165M238 117h92M253 123h57M270 129h24" stroke="#ffbc83" stroke-opacity=".45"/></svg>
+      <div id="ring-controls" hidden>
+        <div class="heading" id="ring-label"></div>
+        <div class="clock" id="ring-clock" role="timer"></div>
+        <p class="sub" id="snooze-note"></p>
+        <progress id="remaining" aria-label="Snooze remaining" hidden></progress>
+        <div class="ring-buttons">
+          <button id="sound-snooze" type="button" hidden>Snooze 9 min</button>
+          <button id="sound-stop" type="button">Stop alarm</button>
+        </div>
+      </div>
+      <div id="schedule">
+        <div class="heading"><span id="next-alarm" aria-live="polite"></span><label class="toggle"><input id="enabled" type="checkbox" role="switch" aria-label="Alarm enabled"><span aria-hidden="true"></span></label></div>
+        <button class="clock" id="edit-time" type="button" aria-label="Edit wake-up time">
+          <span id="digits"></span><small id="period"></small>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4l4 4-12 12-5 1z M14 6l4 4"/></svg>
+        </button>
+        <div id="time-editor" hidden>
+          <input id="wake" type="time" required aria-label="Wake-up time">
+          <button id="done" type="button">Done</button>
+        </div>
+        <p class="sub" id="sunrise-start"></p>
+        <fieldset><legend>Repeat on</legend><div id="days" class="days">
+      <label><input id="day-0" type="checkbox" aria-label="Monday"><span aria-hidden="true">M</span></label>
+      <label><input id="day-1" type="checkbox" aria-label="Tuesday"><span aria-hidden="true">T</span></label>
+      <label><input id="day-2" type="checkbox" aria-label="Wednesday"><span aria-hidden="true">W</span></label>
+      <label><input id="day-3" type="checkbox" aria-label="Thursday"><span aria-hidden="true">T</span></label>
+      <label><input id="day-4" type="checkbox" aria-label="Friday"><span aria-hidden="true">F</span></label>
+      <label><input id="day-5" type="checkbox" aria-label="Saturday"><span aria-hidden="true">S</span></label>
+      <label><input id="day-6" type="checkbox" aria-label="Sunday"><span aria-hidden="true">S</span></label>
+    </div></fieldset>
+        <div class="skip"><span id="enabled-label"></span>
+          <button id="skip-next" type="button">Skip next alarm</button>
+          <button id="undo-skip" type="button" hidden>Undo skip</button>
+        </div>
+        <p id="skip-note"></p>
+      </div>
+    </div>
+    <p id="save-state" role="status"></p>
+    <button id="retry" class="secondary" type="button" hidden>Try saving again</button>
+    <p id="controller-error" class="error" role="alert" hidden></p>
+    <p id="sound-state" role="status"></p>
+    <div id="sunrise-controls" class="sunrise-controls" hidden>
+      <p id="sunrise-note" class="sunrise-note"></p>
+      <button id="sunrise-action" type="button">Stop sunrise</button>
+      <p id="sunrise-state" class="save-state" role="status" aria-live="polite"></p>
+    </div>
+    <div class="settings">
+      <details id="speaker">
+        <summary><span class="symbol"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 2h10v20H7z M12 17a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M12 6h0"/></svg></span><span>Speaker<small id="speaker-sub"></small></span></summary>
+        <ol id="speaker-steps" class="steps">
+          <li>Switch your Bluetooth speaker on and hold its Bluetooth button until it blinks or says it is pairing.</li>
+          <li>Put it close to the alarm computer, then tap Find speakers.</li>
+        </ol>
+        <div class="line"><span id="speaker-state" role="status"></span><button id="speaker-scan" class="action" type="button">Find speakers</button></div>
+        <div id="speaker-list"></div>
+        <button id="speaker-forget" class="quiet" type="button" hidden>Forget this speaker</button>
+      </details>
+      <details id="audio">
+        <summary><span class="symbol"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8 M19 5q7 7 0 14"/></svg></span><span>Sound<small id="sound-sub"></small></span></summary>
+        <div class="line">Wake-up sound <label class="toggle"><input id="sound-enabled" type="checkbox" role="switch" aria-label="Wake-up sound"><span aria-hidden="true"></span></label></div>
+        <div id="sound-controls" class="sound-controls" hidden>
+          <label class="line" for="sound-lead">Start playing <select id="sound-lead">
+            <option value="0">At wake-up time</option><option value="5">5 min before</option><option value="10">10 min before</option>
+            <option value="15">15 min before</option><option value="20">20 min before</option><option value="30">30 min before</option></select></label>
+          <label class="sound-check"><input id="sound-gradual" type="checkbox"><span>Fade in over 90 seconds<small>Scheduled alarms only</small></span></label>
+          <label for="sound-volume">Volume <span id="sound-volume-value"></span></label>
+          <div class="sound-row"><input id="sound-volume" type="range" min="10" max="100" step="5"><button id="sound-test" class="retry" type="button">Test sound</button></div>
+          <small id="speaker-volume" hidden>This speaker sets its own volume. Turn it up with its own buttons first, then use this slider.</small>
+          <small>Plays for 15 seconds at the selected volume without fading in.</small>
+        </div>
+      </details>
+    </div>
+  </section>
+  <p id="loading" role="status">Opening your alarm…</p>
+  <footer><a href="/advanced">Lamps, plugs and sunrise</a></footer>
+</main>
+</body>
+</html>
