@@ -30,71 +30,92 @@ It runs in your home. There is no Daybreak account, no app to install and no sub
 | **Home Wi-Fi or a network cable** | Your phone and the small computer must be on the same home network. |
 | *Optional:* **Tapo plugs** | P100, P105, P110, P115, P125 or P125M. Not power strips. |
 
-You type a few commands, but you can copy and paste them all. Plan about 30 minutes.
+**Setting up a new Raspberry Pi?** You also need its power supply, a microSD card (16 GB or larger) and a way to put the card in your normal computer.
+
+**Never done this before?** That is fine. You do not need to know programming. You copy and paste a few lines of text, and each step says what you should see. Plan about an hour. After the setup you only use your phone.
+
+**The steps:** [1. Prepare the Pi](#step-1-prepare-the-raspberry-pi) · [2. Connect to it](#step-2-connect-to-the-pi-from-your-computer) · [3. Install](#step-3-install-daybreak) · [4. Sunrise](#step-4-set-up-your-sunrise) · [5. Speaker](#step-5-connect-your-speaker) · [6. Alarm](#step-6-set-the-alarm) · [Help](#if-something-does-not-work)
 
 ## Step 1: Prepare the Raspberry Pi
 
-*Already have a Pi or Linux computer running? Go to step 2.*
+You put the Pi's system on the memory card, using your normal computer.
 
-1. On your normal computer, install **Raspberry Pi Imager** from [raspberrypi.com/software](https://www.raspberrypi.com/software/) and put a microSD card in the computer.
+*Already have a Pi running? Go to step 2. Using a Linux PC? Open its Terminal app and go to step 3.*
+
+1. On your normal computer, install **Raspberry Pi Imager** from [raspberrypi.com/software](https://www.raspberrypi.com/software/) and open it. Put the microSD card in the computer. **Everything on that card will be erased.**
 2. In Imager, choose your Pi model. As the operating system choose **Raspberry Pi OS (other)**, then **Raspberry Pi OS Lite (64-bit)**. Then choose your card.
-3. When Imager offers settings, fill them in:
+3. Imager offers settings (it may ask *"Would you like to apply OS customisation settings?"*: choose to edit them). Do not skip this, because the Pi has no screen to ask you later:
    - **Hostname:** `daybreak`
    - **Username and password:** choose your own and write them down
    - **Wi-Fi:** your home network's name and password
    - **Time zone:** yours
-   - **SSH:** switch it on, with password login
-4. Write the card, put it in the Pi and plug the Pi in. Give it about 3 minutes for the first start.
+   - **SSH:** switch it on, with password login. SSH lets you control the Pi from your normal computer.
+4. Write the card and wait until Imager says it is finished.
+5. Put the card in the Pi and plug the Pi in. Give it about 3 minutes for the first start.
 
-## Step 2: Open a terminal on it
+## Step 2: Connect to the Pi from your computer
 
-On your normal computer, open **Terminal** (Mac) or **PowerShell** (Windows: press Start and type `powershell`).
+You now open a window where you type commands for the Pi.
 
-Type this, with the username you chose in place of `yourname`:
+1. On your normal computer, open the program for typing commands:
+   - **Windows:** press the Start button, type `powershell` and open **Windows PowerShell**.
+   - **Mac:** press Cmd + Space, type `terminal` and open **Terminal**.
+2. Type this line, with the username you chose in step 1 in place of `yourname`, and press Enter:
 
 ```
 ssh yourname@daybreak.local
 ```
 
-Answer `yes` if it asks about the connection, then type your password. Nothing shows while you type a password. That is normal.
+3. The first time, it asks if you are sure you want to connect. Type `yes` and press Enter.
+4. Type the password you chose in step 1 and press Enter. **Nothing shows while you type a password.** That is normal.
 
-*Not found?* Wait two more minutes and try again. If it still fails, look up the Pi's address in your router's device list and use that, for example `ssh yourname@192.168.1.50`.
+**You should see** a line that ends with `$`, such as `yourname@daybreak:~ $`. From now on, what you type in this window runs on the Pi.
+
+*It says "could not resolve" or "timed out"?* Wait two more minutes and try again. If it still fails, look up the Pi's address in your router's device list and use that, for example `ssh yourname@192.168.1.50`.
 
 ## Step 3: Install Daybreak
 
-Paste these lines one at a time:
+Do this in the same window. Copy each line, paste it, press Enter, and wait until you see the `$` again before the next one. To paste, right-click in PowerShell, or press Cmd + V on a Mac. If it asks for a password, use the one from step 1.
+
+Get the download tool:
 
 ```
 sudo apt update && sudo apt install -y git
 ```
 
+Download Daybreak:
+
 ```
 git clone https://github.com/exznomak/daybreak-alarm.git
 ```
 
+Install it:
+
 ```
-cd daybreak-alarm && sudo ./install.sh
+cd ~/daybreak-alarm && sudo ./install.sh
 ```
 
-It takes a few minutes. It asks whether you have Tapo lamps or plugs. Type `y`, then the email and password of your Tapo account. They are saved only on this computer, in a file that other users of it cannot read. (No lamps? Press Enter to use only the sound.)
+This takes a few minutes. It asks whether you have Tapo lamps or plugs. Type `y`, then the email and password of your Tapo account. They are saved only on the Pi, in a protected file. (No lamps? Press Enter to use only the sound.)
 
-At the end it shows an address, such as `http://192.168.1.50:8765`.
+**You should see** `Done. Daybreak is running` and an address, such as `http://192.168.1.50:8765`. Write the address down: it is your alarm page. You can now close the window.
+
+*It says STOPPED?* The text after it says what is wrong. Fix that and run the last line again; this is safe.
 
 ## Step 4: Set up your sunrise
 
 First, in the Tapo app: check that your lamps work there, and switch on **Third-Party Compatibility** (under *Me*, then *Third-Party Services*). Without it Daybreak cannot reach them.
 
-1. Open the address from step 3 in your phone's browser. The phone must be on your home Wi-Fi.
+1. Type the address from step 3 into your phone's browser, exactly as shown, with `http://` and `:8765`. The phone must be on your home Wi-Fi.
 2. If the page says the alarm uses a different time zone from your phone, tap the button to fix it.
 3. Tap **Sunrise**. Under **Lamps**, tap **Scan network**, then tap the lamps you want.
-4. Tap **30 s** to watch a quick sunrise.
+4. Tap **30 s**. Your lamps should turn deep red and slowly grow brighter.
 5. Pick the style you like at the top. **Length** is how long before your wake-up time the light starts, and **Maximum brightness** is how bright it ends.
 
 **Plugs and switching off:** under **Before & after**, tap **Find plugs**, choose the ones to switch on, and set how many minutes before you wake up. There you can also have everything switch off some time after the alarm.
 
 > **Plugs:** only use Daybreak for devices that are safe to start with nobody in the room. Do not use it for heaters.
 
-Pressed Enter at the Tapo question? Run `cd ~/daybreak-alarm && sudo ./install.sh` again and answer `y`.
+Pressed Enter at the Tapo question? Connect as in step 2, run `cd ~/daybreak-alarm && sudo ./install.sh` again and answer `y`.
 
 ## Step 5: Connect your speaker
 
@@ -122,6 +143,7 @@ Pressed Enter at the Tapo question? Run `cd ~/daybreak-alarm && sudo ./install.s
 
 | Problem | Try this |
 |---|---|
+| **The page worked before, but not now** | The Pi may have a new address. Look it up in your router's device list, or try `http://daybreak.local:8765`. Also check that the Pi has power. |
 | **The page does not open** | Use `http`, not `https`, and include `:8765`. Check that the phone is on home Wi-Fi, not mobile data or a guest network. |
 | **No speakers found** | The speaker must be in pairing mode while it searches. Many leave it after a minute or two, so start pairing mode and tap Find speakers right away. |
 | **It pairs but does not connect** | Your phone may be holding the speaker. Turn off Bluetooth on the phone, then try again. |
@@ -134,6 +156,8 @@ Pressed Enter at the Tapo question? Run `cd ~/daybreak-alarm && sudo ./install.s
 Still stuck? Open an [issue](https://github.com/exznomak/daybreak-alarm/issues) and say which computer and speaker you use. You can download a log under **Sunrise**, then **System**. It never contains your Tapo password, but it does show lamp names and home network addresses, so look through it before you share it.
 
 ## Update or remove
+
+Connect to the Pi as in step 2, then paste the line you need.
 
 Update, keeping your alarm, speaker and lamps:
 
