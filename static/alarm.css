@@ -38,8 +38,6 @@ button { border:0;background:none;min-height:44px;padding:0;font-weight:600 }
 p { margin:8px 0;font-size:14px;color:var(--ui-muted) }
 .error { color:var(--ui-error) }
 a { color:var(--ui-green);text-decoration:none }
-footer { text-align:center;padding:20px 0;font-size:14px }
-footer a { color:var(--ui-muted);padding:12px }
 #load-error,#sunrise-controls { padding:16px }
 #reload,#retry,#sunrise-action { color:var(--ui-green);padding:0 12px }
 #sunrise-action.stop { color:var(--ui-error) }
@@ -82,7 +80,8 @@ progress::-webkit-progress-value { background:var(--ui-orange) }
 .row,.settings>details>summary { min-height:73px;font-weight:600 }
 .settings>details>summary { list-style:none }
 .settings>details>summary::-webkit-details-marker { display:none }
-.settings>details>summary:after { content:"";width:7px;height:7px;border-top:2px solid var(--ui-muted);border-right:2px solid var(--ui-muted);transform:rotate(45deg);margin-right:5px }
+.settings>a.row { color:inherit;text-decoration:none }
+.settings>a.row:after,.settings>details>summary:after { content:"";width:7px;height:7px;border-top:2px solid var(--ui-muted);border-right:2px solid var(--ui-muted);transform:rotate(45deg);margin-right:5px }
 .settings>details[open]>summary:after { transform:rotate(135deg) }
 .settings>details[open] { padding:6px 0 19px }
 summary { cursor:pointer }
@@ -100,8 +99,8 @@ small { display:block;color:var(--ui-muted);font-weight:400;margin-top:3px;font-
   .ring-buttons button { font-size:14px }
   .clock { min-height:62px }
 }
-#edit-time, footer a, .settings>details>summary { border-radius:15px }
-.settings>details>summary:focus-visible { outline:2px solid var(--ui-focus); outline-offset:2px }
+#edit-time, .settings>a.row, .settings>details>summary { border-radius:15px }
+.settings>a.row:focus-visible,.settings>details>summary:focus-visible { outline:2px solid var(--ui-focus); outline-offset:2px }
 .settings>details[open]>summary {
   background:#303832; min-height:64px; padding:8px 12px; margin-bottom:12px;
 }

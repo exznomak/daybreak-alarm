@@ -1,26 +1,33 @@
-# Daybreak: a Bluetooth alarm clock with an optional sunrise
+# Daybreak: a sunrise alarm clock with your Tapo lamps
 
-Turn a Raspberry Pi (or any small Linux computer) into an alarm clock that you set from your phone.
+Wake up to light instead of a sudden noise. Daybreak turns TP-Link Tapo color lamps into a sunrise: they start deep red, slowly grow warmer and brighter, and reach full light at your wake-up time. Then a tune plays on your Bluetooth speaker.
 
-<img src="docs/alarm.png" width="360" alt="The alarm page on a phone: wake-up time, days, speaker and sound">
+It runs on a Raspberry Pi or any small Linux computer, and you set it from your phone.
 
-- **Plays a wake-up tune on your own Bluetooth speaker.** Snooze and Stop are on your phone.
-- **Checks the speaker before you need it.** Ten minutes before the sound it connects and tests the speaker silently, and tries to fix the connection if something is wrong. If the speaker drops out while ringing, it keeps reconnecting until you press Stop.
-- **Can light the room like a sunrise**, if you have TP-Link Tapo color lamps. This part is optional.
-- **Can switch on Tapo plugs**, for example a coffee maker 5 minutes before you wake up. Also optional.
+<p>
+<img src="docs/alarm.png" width="340" alt="The alarm page on a phone: wake-up time, days, sunrise, speaker and sound">
+<img src="docs/sunrise.png" width="340" alt="The sunrise page: styles, a preview of the light, length and brightness">
+</p>
+
+- **A real sunrise in your bedroom.** Choose from seven styles, or draw your own curve of brightness and color. Set how long it takes and how bright it gets, and preview it in 30 seconds.
+- **Uses the lamps you have.** Several Tapo bulbs and light strips rise together. If a lamp loses its connection, Daybreak brings it back into the sunrise.
+- **A wake-up tune on any normal Bluetooth speaker.** It fades in, and Snooze and Stop are on your phone. Daybreak checks the speaker silently 10 minutes before, and keeps reconnecting if it drops out.
+- **Switches on Tapo plugs**, for example a coffee maker 5 minutes before you wake up. Lamps and plugs can switch off by themselves later.
+
+You can use the sunrise without a speaker, or the sound without lamps.
 
 It runs in your home. There is no Daybreak account, no app to install and no subscription.
 
-> **Keep a second alarm for important mornings.** A power cut, an empty speaker battery or a Bluetooth problem can silence any alarm like this one.
+> **Keep a second alarm for important mornings.** A power cut, or a Wi-Fi or Bluetooth problem, can stop any alarm like this one.
 
 ## What you need
 
 | | |
 |---|---|
 | **A small computer that stays on** | A Raspberry Pi 3, 4, 5 or Zero 2 W is a good choice. A PC with Debian 12 or newer, or Ubuntu 24.04 or newer, works too if it has Bluetooth. |
-| **A Bluetooth speaker** | It must play music over normal Bluetooth, as nearly all do. Keep it plugged in at night. |
+| **Tapo color lamps** | L530, L535 or L630 bulbs, or the L930 light strip. One is enough; two or more light the room better. |
+| **A Bluetooth speaker**, for sound | It must play music over normal Bluetooth, as nearly all do. Keep it plugged in at night. |
 | **Home Wi-Fi or a network cable** | Your phone and the small computer must be on the same home network. |
-| *Optional:* **Tapo lamps** | L530, L535 or L630 bulbs, or the L930 light strip. |
 | *Optional:* **Tapo plugs** | P100, P105, P110, P115, P125 or P125M. Not power strips. |
 
 You type a few commands, but you can copy and paste them all. Plan about 30 minutes.
@@ -69,48 +76,47 @@ git clone https://github.com/exznomak/daybreak-alarm.git
 cd daybreak-alarm && sudo ./install.sh
 ```
 
-It takes a few minutes. It asks whether you have Tapo lamps or plugs:
-
-- **No lamps:** press Enter.
-- **Yes:** type `y`, then the email and password of your Tapo account. They are saved only on this computer, in a file that other users of it cannot read.
+It takes a few minutes. It asks whether you have Tapo lamps or plugs. Type `y`, then the email and password of your Tapo account. They are saved only on this computer, in a file that other users of it cannot read. (No lamps? Press Enter to use only the sound.)
 
 At the end it shows an address, such as `http://192.168.1.50:8765`.
 
-## Step 4: Connect your speaker
+## Step 4: Set up your sunrise
 
-1. Open that address in your phone's browser. The phone must be on your home Wi-Fi.
+First, in the Tapo app: check that your lamps work there, and switch on **Third-Party Compatibility** (under *Me*, then *Third-Party Services*). Without it Daybreak cannot reach them.
+
+1. Open the address from step 3 in your phone's browser. The phone must be on your home Wi-Fi.
 2. If the page says the alarm uses a different time zone from your phone, tap the button to fix it.
-3. Put the speaker in **pairing mode**: usually you hold its Bluetooth button until a light blinks. Keep it near the Pi.
-4. Tap **Find speakers**, wait about 15 seconds, and tap your speaker.
-5. Open **Sound** and tap **Test**. You should hear the tune. Set the volume you want to wake up to.
+3. Tap **Sunrise**. Under **Lamps**, tap **Scan network**, then tap the lamps you want.
+4. Tap **30 s** to watch a quick sunrise.
+5. Pick the style you like at the top. **Length** is how long before your wake-up time the light starts, and **Maximum brightness** is how bright it ends.
+
+**Plugs and switching off:** under **Before & after**, tap **Find plugs**, choose the ones to switch on, and set how many minutes before you wake up. There you can also have everything switch off some time after the alarm.
+
+> **Plugs:** only use Daybreak for devices that are safe to start with nobody in the room. Do not use it for heaters.
+
+Pressed Enter at the Tapo question? Run `cd ~/daybreak-alarm && sudo ./install.sh` again and answer `y`.
+
+## Step 5: Connect your speaker
+
+1. Go back to the alarm page and open **Speaker**.
+2. Put the speaker in **pairing mode**: usually you hold its Bluetooth button until a light blinks. Keep it near the Pi.
+3. Tap **Find speakers**, wait about 15 seconds, and tap your speaker.
+4. Open **Sound** and tap **Test**. You should hear the tune. Set the volume you want to wake up to.
 
 **Now check two things on the speaker itself:**
 
 - **Automatic switch-off.** Many speakers turn off when nothing plays for a while, and a speaker that is off cannot ring. Switch this off in the speaker's own app or settings.
 - **Power.** Leave it on its charger.
 
-## Step 5: Set the alarm
+## Step 6: Set the alarm
 
 1. Tap the big time, choose when to wake up, and tap **Done**.
 2. Tap the days it should repeat on.
 3. Switch the alarm on at the top right. It says **Today**, **Tomorrow** or a date for the next alarm.
 
-**Try it before you rely on it:** set the alarm a few minutes ahead and let it ring. Then set your real time. If you sleep near the speaker, also try it once from its place in the bedroom.
+**Try it before you rely on it:** set the alarm a few minutes ahead and let it run. The sunrise then starts part of the way through. Then set your real time. If you sleep near the speaker, also try it once from its place in the bedroom.
 
 **Tip:** add the page to your home screen so it opens like an app. On iPhone use Share, then *Add to Home Screen*. On Android use the browser menu, then *Add to Home screen*.
-
-## Step 6 (optional): Lamps and plugs
-
-Set the lamps up in the Tapo app first. In that app, also switch on **Third-Party Compatibility** (under *Me*, then *Third-Party Services*). Without it Daybreak cannot reach them.
-
-1. On the alarm page, tap **Lamps, plugs and sunrise** at the bottom.
-2. Under **Lamps**, tap **Scan network**, then tap the lamps you want.
-3. Tap **30 s** to see a quick sunrise. Pick another style at the top if you like.
-4. Under **Before & after**, tap **Find plugs** and choose the ones to switch on, and how many minutes before you wake up. You can also have everything switch off some time after the alarm.
-
-Said no to Tapo during the install? Run `cd ~/daybreak-alarm && sudo ./install.sh` again and answer `y`.
-
-> **Plugs:** only use Daybreak for devices that are safe to start with nobody in the room. Do not use it for heaters.
 
 ## If something does not work
 
@@ -123,9 +129,9 @@ Said no to Tapo during the install? Run `cd ~/daybreak-alarm && sudo ./install.s
 | **The test is too quiet** | Some speakers do not let a computer change their volume. Turn the speaker up with its own buttons first, then use the slider. |
 | **It cuts out** | Move the speaker and the Pi closer together, and the Pi away from the Wi-Fi router. A Pi's built-in Bluetooth is weak; a USB Bluetooth adapter often helps. |
 | **Lamps not found** | Check that they work in the Tapo app, that Third-Party Compatibility is on, and that they are on the same network as the Pi. |
-| **The alarm rang at the wrong hour** | Check the time zone under **Lamps, plugs and sunrise**, then **System**. |
+| **The alarm rang at the wrong hour** | Check the time zone under **Sunrise**, then **System**. |
 
-Still stuck? Open an [issue](https://github.com/exznomak/daybreak-alarm/issues) and say which computer and speaker you use. You can download a log under **System**. It never contains your Tapo password, but it does show lamp names and home network addresses, so look through it before you share it.
+Still stuck? Open an [issue](https://github.com/exznomak/daybreak-alarm/issues) and say which computer and speaker you use. You can download a log under **Sunrise**, then **System**. It never contains your Tapo password, but it does show lamp names and home network addresses, so look through it before you share it.
 
 ## Update or remove
 

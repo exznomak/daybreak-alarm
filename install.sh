@@ -71,11 +71,11 @@ mv "$app/code.new" "$app/code"
 
 # Tapo account: asked here, not on the web page, so the password never travels over your Wi-Fi unprotected.
 if [ -t 0 ]; then
-    say "Lamps (optional)"
+    say "Sunrise lamps"
     if [ -f "$settings" ] && grep -q '^TAPO_USERNAME=.' "$settings"; then
         question="A Tapo account is already saved. Change it? [y/N]"
     else
-        question="Do you have TP-Link Tapo lamps or plugs to use with the alarm? [y/N]"
+        question="The sunrise uses TP-Link Tapo lamps. Do you have Tapo lamps or plugs? [y/N]"
     fi
     if ask "$question" n; then
         read -r -p "Tapo account email: " tapo_user

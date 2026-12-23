@@ -40,6 +40,7 @@ function render(value){
   if($("time-editor").hidden)$("wake").value=value.wake_time;
   showClock(value.wake_time||"00:00");
   for(let i=0;i<7;i++)$("day-"+i).checked=!value.date&&value.days.includes(i);
+  $("sunrise-sub").textContent=value.lamps?value.lamps+(value.lamps===1?" lamp":" lamps")+" · "+value.duration+" min":"Add your Tapo lamps";
   const problem=value.error?"Last sunrise: "+value.error:value.warning||value.notice||"";
   $("controller-error").hidden=!problem;$("controller-error").textContent=problem;
   confirmation(value);renderExtras(value);renderSound(value.sound);renderTimezone(value);renderSunrise(value);
