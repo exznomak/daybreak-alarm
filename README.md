@@ -135,8 +135,6 @@ Pressed Enter at the Tapo question? Connect as in step 2, run `cd ~/daybreak-ala
 2. Tap the days it should repeat on.
 3. Switch the alarm on at the top right. It says **Today**, **Tomorrow** or a date for the next alarm.
 
-**Try it before you rely on it:** set the alarm a few minutes ahead and let it run. The sunrise then starts part of the way through. Then set your real time. If you sleep near the speaker, also try it once from its place in the bedroom.
-
 **Tip:** add the page to your home screen so it opens like an app. On iPhone use Share, then *Add to Home Screen*. On Android use the browser menu, then *Add to Home screen*.
 
 ## If something does not work
@@ -175,7 +173,6 @@ cd ~/daybreak-alarm && sudo ./uninstall.sh
 
 - **The page has no password.** Anyone on your home Wi-Fi can open it and change the alarm. Give visitors your guest network, and never open port 8765 to the internet.
 - **It rings for up to 3 hours** if nobody presses Stop.
-- **What has been tried.** The alarm, lamps and plugs grew out of my own daily setup, with Tapo L535 bulbs, L930 strips and P125M plugs. This public version was installed on a fresh Debian 13 and tested with a simulated Bluetooth speaker: pairing, volume, a real alarm and a dropout. It has not been tried yet on a Raspberry Pi, on Ubuntu, on a computer with a desktop, or with other Tapo models. Please report how it goes.
 
 How it works, the settings file and running the tests: [docs/DETAILS.md](docs/DETAILS.md).
 
